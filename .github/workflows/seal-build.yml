@@ -1,0 +1,26 @@
+name: seal-build
+on:
+  workflow_dispatch: {}
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.0
+          cache: npm
+      - name: Pack
+        run: |
+          # .travis.yml ships in the tarball: restore the upstream file so the
+          # packed copy matches the release; the Travis edits only drive CI.
+          printf 'language: node_js\nnode_js:\n  - 8\n  - 10\n  - 12\n  - 14\n' > .travis.yml
+          rm -rf .github
+          npm pack
+          tar tzf tar-fs-2.1.5.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tar-fs-tgz
+          path: tar-fs-2.1.5.tgz
+          if-no-files-found: error

@@ -1,6 +1,12 @@
 language: node_js
+dist: focal
 node_js:
+  - 24
   - 8
   - 10
   - 12
   - 14
+install:
+  - 'if [ "${TRAVIS_NODE_VERSION}" = "24" ]; then npm ci; else npm install --no-package-lock; fi'
+script:
+  - node_modules/.bin/tape test/index.js
